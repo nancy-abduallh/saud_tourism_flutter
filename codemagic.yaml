@@ -1,0 +1,23 @@
+workflows:
+  ios-browserstack-workflow:
+    name: iOS Build for BrowserStack / Device Farm
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Run tests
+        script: flutter test
+      - name: Build iOS (no-codesign for BrowserStack)
+        script: flutter build ios --release --no-codesign
+      - name: Package IPA
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r saud_tourism_flutter.ipa Payload
+    artifacts:
+      - build/ios/ipa/saud_tourism_flutter.ipa
