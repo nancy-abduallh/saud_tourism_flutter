@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'screens/branches_screen.dart';
 import 'screens/destinations_screen.dart';
@@ -5,9 +6,15 @@ import 'screens/home_screen.dart';
 import 'screens/medical_tourism_screen.dart';
 import 'screens/packages_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/sa_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  ));
   runApp(const SaudTourismApp());
 }
 
@@ -59,10 +66,7 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _tabIndex,
-        children: screens,
-      ),
+      body: IndexedStack(index: _tabIndex, children: screens),
       bottomNavigationBar: _MobileBottomNav(
         currentIndex: _tabIndex,
         onTap: _goToTab,
@@ -75,10 +79,7 @@ class _MobileBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  const _MobileBottomNav({
-    required this.currentIndex,
-    required this.onTap,
-  });
+  const _MobileBottomNav({required this.currentIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -86,16 +87,13 @@ class _MobileBottomNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.navy950.withValues(alpha: 0.96),
         border: Border(
-          top: BorderSide(
-            color: AppColors.gold500.withValues(alpha: 0.25),
-            width: 1,
-          ),
+          top: BorderSide(color: AppColors.gold500.withValues(alpha: 0.25)),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.55),
-            blurRadius: 24,
-            offset: const Offset(0, -6),
+            color: Colors.black.withValues(alpha: 0.65),
+            blurRadius: 35,
+            offset: const Offset(0, -10),
           ),
         ],
       ),
@@ -117,43 +115,64 @@ class _MobileBottomNav extends StatelessWidget {
     );
   }
 
-  Widget _navItem(
-    int idx,
-    String label,
-    IconData icon,
-    IconData activeIcon,
-  ) {
+  Widget _navItem(int idx, String label, IconData icon, IconData activeIcon) {
     final active = currentIndex == idx;
     return Expanded(
-      child: InkWell(
+      child: PressScale(
+        scale: 0.95,
         onTap: () => onTap(idx),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            Icon(
-              active ? activeIcon : icon,
-              size: 21,
-              color: active ? AppColors.gold300 : AppColors.navy300,
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: active ? 1.1 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(
+                    active ? activeIcon : icon,
+                    size: 21,
+                    color: active ? AppColors.gold300 : AppColors.slate400,
+                    shadows: active
+                        ? [
+                            Shadow(
+                              color: const Color(0xFFF3D37A).withValues(alpha: 0.5),
+                              blurRadius: 8,
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: active ? AppColors.gold300 : AppColors.slate400,
+                    fontSize: 10,
+                    fontWeight: active ? FontWeight.w900 : FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
             ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                color: active ? AppColors.gold300 : AppColors.navy300,
-                fontSize: 10,
-                fontWeight: active ? FontWeight.w900 : FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 3),
-            if (active)
-              Container(
-                width: 16,
-                height: 3,
-                decoration: BoxDecoration(
-                  color: AppColors.gold400,
-                  borderRadius: BorderRadius.circular(4),
+            Positioned(
+              bottom: 4,
+              child: AnimatedScale(
+                scale: active ? 1 : 0,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutBack,
+                child: Container(
+                  width: 16,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    gradient: AppGradients.gold,
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: AppShadows.gold,
+                  ),
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -163,70 +182,84 @@ class _MobileBottomNav extends StatelessWidget {
   Widget _specialMedicalItem() {
     final active = currentIndex == 2;
     return Expanded(
-      child: InkWell(
+      child: PressScale(
+        scale: 0.95,
         onTap: () => onTap(2),
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             Positioned(
-              top: -16,
+              top: -20,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: active
+                      AnimatedScale(
+                        scale: active ? 1.05 : 1,
+                        duration: const Duration(milliseconds: 300),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: active
+                                  ? const [
+                                      AppColors.gold300,
+                                      AppColors.gold400,
+                                      AppColors.amber500,
+                                    ]
+                                  : const [
+                                      AppColors.gold400,
+                                      AppColors.amber500,
+                                      AppColors.emerald600,
+                                    ],
+                            ),
+                            border: Border.all(
+                              color: active
+                                  ? AppColors.gold400.withValues(alpha: 0.5)
+                                  : AppColors.navy950,
+                              width: 4,
+                            ),
+                            boxShadow: active
                                 ? [
-                                    AppColors.gold200,
-                                    AppColors.gold400,
-                                    AppColors.warning,
+                                    BoxShadow(
+                                      color: const Color(0xFFF3D37A)
+                                          .withValues(alpha: 0.65),
+                                      blurRadius: 25,
+                                    ),
                                   ]
                                 : [
-                                    AppColors.gold400,
-                                    AppColors.warning,
-                                    AppColors.success,
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.5),
+                                      blurRadius: 20,
+                                      offset: const Offset(0, 6),
+                                    ),
                                   ],
                           ),
-                          border: Border.all(
-                            color: active
-                                ? AppColors.gold300
-                                : AppColors.navy950,
-                            width: 3,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.gold400.withValues(alpha: 0.45),
-                              blurRadius: 16,
+                          child: const Pulse(
+                            child: Icon(
+                              Icons.monitor_heart_outlined,
+                              color: AppColors.navy950,
+                              size: 22,
                             ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.monitor_heart_outlined,
-                          color: AppColors.navy950,
-                          size: 23,
+                          ),
                         ),
                       ),
-                      Positioned(
-                        top: -2,
-                        right: -2,
-                        child: Container(
-                          width: 11,
-                          height: 11,
-                          decoration: BoxDecoration(
-                            color: AppColors.success,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 1.5),
-                          ),
+                      const Positioned(
+                        top: -4,
+                        right: -4,
+                        child: PingDot(
+                          size: 12,
+                          color: AppColors.emerald500,
+                          pingColor: AppColors.emerald400,
+                          borderColor: Colors.white,
                         ),
                       ),
                     ],
@@ -236,13 +269,34 @@ class _MobileBottomNav extends StatelessWidget {
                     'استشفاء',
                     style: TextStyle(
                       color: AppColors.gold300,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w900,
+                      shadows: active
+                          ? [
+                              Shadow(
+                                color: const Color(0xFFF3D37A).withValues(alpha: 0.7),
+                                blurRadius: 8,
+                              ),
+                            ]
+                          : null,
                     ),
                   ),
                 ],
               ),
             ),
+            if (active)
+              Positioned(
+                top: 54,
+                child: Container(
+                  width: 20,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    gradient: AppGradients.gold,
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: AppShadows.gold,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

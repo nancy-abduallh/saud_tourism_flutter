@@ -1,6 +1,7 @@
 class HeroSlide {
   final int id;
   final String title;
+  final String? titleEn;
   final String? subtitle;
   final String image;
   final String ctaText;
@@ -9,6 +10,7 @@ class HeroSlide {
   HeroSlide({
     required this.id,
     required this.title,
+    this.titleEn,
     this.subtitle,
     required this.image,
     required this.ctaText,
@@ -19,6 +21,7 @@ class HeroSlide {
     return HeroSlide(
       id: (json['id'] as num?)?.toInt() ?? 0,
       title: json['title']?.toString() ?? '',
+      titleEn: json['titleEn']?.toString(),
       subtitle: json['subtitle']?.toString(),
       image: json['image']?.toString() ?? '',
       ctaText: json['ctaText']?.toString() ?? 'استكشف الآن',

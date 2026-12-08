@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import 'sa_ui.dart';
 
 class DestinationCardWidget extends StatelessWidget {
   final Destination destination;
@@ -108,178 +109,236 @@ class DestinationCardWidget extends StatelessWidget {
 class PackageCardWidget extends StatelessWidget {
   final TourismPackage pkg;
   final VoidCallback onTap;
+  final EdgeInsetsGeometry margin;
 
   const PackageCardWidget({
     super.key,
     required this.pkg,
     required this.onTap,
+    this.margin = const EdgeInsets.only(bottom: 16),
   });
 
-  String _categoryLabel(String cat) {
-    switch (cat.toUpperCase()) {
-      case 'VIP':
-        return 'يخوت VIP';
-      case 'UMRAH':
-        return 'عمرة ملكية';
-      case 'DESERT':
-        return 'سفاري ومغامرات';
-      default:
-        return 'باقة فاخرة';
-    }
+  static const Map<String, String> _labels = {
+    'LUXURY': 'فاخر',
+    'VIP': 'كبار الشخصيات',
+    'UMRAH': 'عمرة ملكية',
+    'DESERT': 'تخييم فاخر',
+    'WELLNESS': 'سياحة علاجية واستشفاء',
+  };
+
+  static String formatPrice(num n) {
+    final s = n.round().toString().replaceAllMapped(
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (m) => ',',
+        );
+    return '$s ر.س';
   }
 
   @override
   Widget build(BuildContext context) {
-    final imgUrl = ApiService.resolveImageUrl(pkg.coverImage);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        decoration: BoxDecoration(
-          color: AppColors.navy800,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.gold500.withValues(alpha: 0.35),
+    return Padding(
+      padding: margin,
+      child: PressScale(
+        scale: 0.985,
+        onTap: onTap,
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.gold400.withValues(alpha: 0.8), width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.1),
+                blurRadius: 15,
+                spreadRadius: -3,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 175,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (imgUrl.isNotEmpty)
-                    Image.network(
-                      imgUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) =>
-                          Container(color: AppColors.navy900),
-                    ),
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          AppColors.navy950.withValues(alpha: 0.75),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 10,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    SaImage(url: pkg.coverImage),
+                    DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.navy950.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppColors.gold500.withValues(alpha: 0.6),
-                        ),
-                      ),
-                      child: Text(
-                        _categoryLabel(pkg.category),
-                        style: const TextStyle(
-                          color: AppColors.gold300,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            AppColors.navy950.withValues(alpha: 0.85),
+                            Colors.transparent,
+                            AppColors.navy950.withValues(alpha: 0.2),
+                          ],
+                          stops: const [0, 0.5, 1],
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: 12,
-                    left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.navy950.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(14),
+                    Positioned(
+                      top: 12,
+                      left: 12,
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: AppGradients.gold,
+                          boxShadow: AppShadows.gold,
+                        ),
+                        child: const Icon(Icons.workspace_premium,
+                            size: 22, color: AppColors.navy950),
                       ),
+                    ),
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.navy950.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          _labels[pkg.category.toUpperCase()] ?? 'باقة فاخرة',
+                          style: const TextStyle(
+                            color: AppColors.gold300,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 12,
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Icon(Icons.star,
-                              size: 12, color: AppColors.gold400),
-                          const SizedBox(width: 4),
-                          Text(
-                            pkg.rating.toStringAsFixed(1),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(20),
                             ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.schedule, size: 13, color: Colors.white),
+                                const SizedBox(width: 6),
+                                Text('${pkg.days} أيام / ${pkg.nights} ليالٍ',
+                                    style: const TextStyle(color: Colors.white, fontSize: 12)),
+                              ],
+                            ),
+                          ),
+                          if (pkg.destinationName != null)
+                            Flexible(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.place, size: 13, color: Colors.white),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      pkg.destinationName!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      pkg.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.display,
+                        color: AppColors.navy900,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        height: 1.375,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      pkg.summary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.navy900.withValues(alpha: 0.65),
+                        fontSize: 12,
+                        height: 1.625,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.only(top: 12),
+                      decoration: const BoxDecoration(
+                        border: Border(top: BorderSide(color: AppColors.slate100)),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('ابتداءً من',
+                                      style: TextStyle(
+                                        color: AppColors.navy900.withValues(alpha: 0.5),
+                                        fontSize: 10,
+                                      )),
+                                  Text(
+                                    formatPrice(pkg.priceSar),
+                                    style: const TextStyle(
+                                      fontFamily: AppFonts.display,
+                                      color: AppColors.navy900,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              StarRating(rating: pkg.rating, size: 14),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          GoldButton(
+                            label: 'احجز الآن',
+                            expand: true,
+                            fontSize: 12,
+                            weight: FontWeight.w900,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            onPressed: onTap,
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    pkg.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    pkg.summary,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.schedule,
-                              size: 14, color: AppColors.gold400),
-                          const SizedBox(width: 5),
-                          Text(
-                            '${pkg.days} أيام / ${pkg.nights} ليالي',
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        '${pkg.priceSar.toStringAsFixed(0)} ر.س',
-                        style: const TextStyle(
-                          color: AppColors.gold300,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
